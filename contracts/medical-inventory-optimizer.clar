@@ -1,0 +1,10 @@
+;; Medical Inventory Optimizer
+(define-constant CONTRACT-OWNER tx-sender)
+(define-data-var next-id uint u1)
+(define-map medical-inventory uint { item-name: (string-ascii 64), hospital: principal, quantity: uint, expiry: uint, cost: uint })
+(define-public (add-inventory (item-name (string-ascii 64)) (quantity uint) (expiry uint))
+  (let ((id (var-get next-id)))
+    (var-set next-id (+ id u1))
+    (map-set medical-inventory id { item-name: item-name, hospital: tx-sender, quantity: quantity, expiry: expiry, cost: u100 })
+    (ok id)))
+(define-read-only (get-inventory (id uint)) (map-get? medical-inventory id))

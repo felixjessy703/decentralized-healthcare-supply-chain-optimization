@@ -1,0 +1,10 @@
+;; Device Tracking System
+(define-constant CONTRACT-OWNER tx-sender)
+(define-data-var next-device-id uint u1)
+(define-map medical-devices uint { device-name: (string-ascii 64), hospital: principal, serial-number: (string-ascii 32), status: (string-ascii 16) })
+(define-public (register-device (device-name (string-ascii 64)) (serial-number (string-ascii 32)))
+  (let ((id (var-get next-device-id)))
+    (var-set next-device-id (+ id u1))
+    (map-set medical-devices id { device-name: device-name, hospital: tx-sender, serial-number: serial-number, status: "active" })
+    (ok id)))
+(define-read-only (get-device (id uint)) (map-get? medical-devices id))
